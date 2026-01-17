@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-TITIP - Sistem Pemesanan LKS Digital</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ===== VARIABLES & RESET ===== */
+        :root {
+            --etitip-primary: #1a365d;
+            --etitip-secondary: #d4af37;
+            --etitip-accent: #2c5282;
+            --etitip-light: #edf2f7;
+            --etitip-dark: #2d3748;
+            --etitip-success: #38a169;
+            --etitip-warning: #d69e2e;
+            --etitip-danger: #e53e3e;
+            --radius: 12px;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 15px 40px rgba(0, 0, 0, 0.15);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                        url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* ===== HORIZONTAL LAYOUT ===== */
+        .horizontal-container {
+            display: flex;
+            min-height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin: 20px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--etitip-primary), #2c5282);
+            color: white;
+            padding: 30px 0;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo-section {
+            text-align: center;
+            padding: 0 20px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .logo-section:hover {
+            transform: scale(1.05);
+        }
+
+        .logo {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            color: var(--etitip-primary);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            border: 4px solid var(--etitip-secondary);
+            transition: var(--transition);
+        }
+
+        .logo:hover {
+            transform: rotate(10deg) scale(1.1);
+        }
+
+        .app-name {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: white;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* User Profile Section (Replaces Login) */
+        .user-profile-section {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            background: var(--etitip-secondary);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            border: 3px solid white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .user-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .user-class {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .logout-btn {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Navigation Menu */
+        .nav-menu {
+            flex: 1;
+            padding: 0 20px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: var(--radius);
+            margin-bottom: 10px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-left: 4px solid var(--etitip-secondary);
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            flex: 1;
+            background: var(--etitip-light);
+            overflow-y: auto;
+            padding: 40px;
+        }
+
+        /* ===== PAGE HEADER ===== */
+        .page-header {
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            color: var(--etitip-primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .page-subtitle {
+            color: #666;
+            font-size: 1.1rem;
+            max-width: 600px;
+        }
+
+        /* ===== HOME PAGE (E-TITIP Info) ===== */
+        .home-container {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .etitip-header {
+            font-size: 4.5rem;
+            color: var(--etitip-primary);
+            margin-bottom: 30px;
+            font-weight: 800;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.1);
+            letter-spacing: 2px;
+        }
+
+        .description-box {
+            background: white;
+            padding: 40px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+            text-align: left;
+            border-left: 5px solid var(--etitip-secondary);
+        }
+
+        .description-box h2 {
+            color: var(--etitip-primary);
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        .description-box p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: var(--radius);
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border-top: 4px solid var(--etitip-secondary);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--etitip-primary);
+            margin-bottom: 20px;
+        }
+
+        /* ===== DASHBOARD ===== */
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--etitip-primary), #2c5282);
+            color: white;
+            padding: 40px;
+            border-radius: var(--radius);
+            margin-bottom: 40px;
+            box-shadow: var(--shadow);
+        }
+
+        .welcome-text h2 {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+        }
+
+        .welcome-text p {
+            opacity: 0.9;
+            max-width: 600px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--etitip-primary), var(--etitip-secondary));
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--etitip-primary);
+            margin: 15px 0;
+            display: block;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        /* ===== REGISTER PAGE (Now User Profile) ===== */
+        .profile-form-container {
+            max-width: 600px;
+            background: white;
+            padding: 40px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--etitip-primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--etitip-light);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--etitip-dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--etitip-primary);
+            box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.1);
+        }
+
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%231a365d' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 50px;
+        }
+
+        .info-note {
+            background: #fff3cd;
+            border-left: 4px solid var(--etitip-warning);
+            padding: 15px;
+            border-radius: var(--radius);
+            margin-top: 20px;
+            font-size: 0.95rem;
+            color: #856404;
+        }
+
+        /* ===== ORDER PAGE ===== */
+        .order-process {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            max-width: 1000px;
+        }
+
+        .order-form {
+            background: white;
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .order-summary {
+            background: white;
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .price-display {
+            background: linear-gradient(135deg, var(--etitip-primary), var(--etitip-accent));
+            padding: 25px;
+            border-radius: var(--radius);
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .price-item:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+
+        /* ===== ORDERS INFO PAGES ===== */
+        .orders-container {
+            max-width: 900px;
+        }
+
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .order-status-card {
+            background: white;
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .order-status-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--etitip-light);
+        }
+
+        .status-count {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--etitip-primary);
+        }
+
+        .status-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        .status-pending .status-icon { background: var(--etitip-warning); }
+        .status-processing .status-icon { background: var(--etitip-accent); }
+        .status-ready .status-icon { background: var(--etitip-success); }
+
+        .orders-list {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .order-item {
+            padding: 15px;
+            background: var(--etitip-light);
+            border-radius: var(--radius);
+            margin-bottom: 10px;
+            border-left: 4px solid;
+        }
+
+        .order-item.pending { border-left-color: var(--etitip-warning); }
+        .order-item.processing { border-left-color: var(--etitip-accent); }
+        .order-item.ready { border-left-color: var(--etitip-success); }
+
+        .order-item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .order-id {
+            font-weight: 600;
+            color: var(--etitip-primary);
+        }
+
+        .order-time {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .order-details {
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, var(--etitip-primary), var(--etitip-accent));
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(26, 54, 93, 0.2);
+        }
+
+        .btn-large {
+            padding: 18px 40px;
+            font-size: 1.1rem;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--etitip-secondary), #b7950b);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--etitip-success), #2f855a);
+        }
+
+        /* ===== MODALS ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            max-width: 500px;
+            width: 100%;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 25px;
+            background: var(--etitip-primary);
+            color: white;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1200px) {
+            .horizontal-container {
+                margin: 10px;
+            }
+            
+            .sidebar {
+                width: 250px;
+            }
+            
+            .etitip-header {
+                font-size: 3.5rem;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .horizontal-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+            
+            .nav-menu {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            .nav-item {
+                margin-bottom: 0;
+                flex: 1;
+                min-width: 150px;
+                justify-content: center;
+            }
+            
+            .order-process {
+                grid-template-columns: 1fr;
+            }
+            
+            .etitip-header {
+                font-size: 2.8rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid, .orders-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .etitip-header {
+                font-size: 2.2rem;
+            }
+        }
+
+        /* ===== UTILITY CLASSES ===== */
+        .text-center { text-align: center; }
+        .mb-20 { margin-bottom: 20px; }
+        .mt-20 { margin-top: 20px; }
+        .mt-30 { margin-top: 30px; }
+        .mb-30 { margin-bottom: 30px; }
+        .d-none { display: none !important; }
+        .d-flex { display: flex; }
+        .align-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-20 { gap: 20px; }
+        .w-100 { width: 100%; }
+
+        /* Success Animation */
+        .success-animation {
+            animation: successPulse 2s infinite;
+        }
+
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="horizontal-container">
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <!-- Logo Section (Clickable) -->
+            <div class="logo-section" onclick="showPage('home')">
+                <div class="logo">📚</div>
+                <div class="app-name">E-TITIP</div>
+            </div>
+            
+            <!-- User Profile (Login System) -->
+            <div class="user-profile-section" id="userProfileSection">
+                <!-- Will be loaded by JavaScript -->
+            </div>
+            
+            <!-- Navigation Menu -->
+            <nav class="nav-menu">
+                <a href="#" class="nav-item" onclick="showPage('dashboard')">
+                    <i class="nav-icon fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('profile')">
+                    <i class="nav-icon fas fa-user-edit"></i>
+                    <span>Profil Saya</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('order')">
+                    <i class="nav-icon fas fa-shopping-cart"></i>
+                    <span>Pesan LKS Baru</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('infoPending')">
+                    <i class="nav-icon fas fa-inbox"></i>
+                    <span>Pesanan Masuk</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('infoProcessing')">
+                    <i class="nav-icon fas fa-cogs"></i>
+                    <span>Pesanan Diproses</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('infoReady')">
+                    <i class="nav-icon fas fa-check-circle"></i>
+                    <span>Pesanan Siap Diambil</span>
+                </a>
+            </nav>
+        </div>
+        
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+            <!-- HOME PAGE (E-TITIP Info) -->
+            <div id="homePage" class="page-content">
+                <div class="home-container">
+                    <h1 class="etitip-header">E-TITIP</h1>
+                    
+                    <div class="description-box">
+                        <h2>Sistem Pemesanan LKS Digital</h2>
+                        <p>
+                            E-TITIP adalah platform digital yang dirancang khusus untuk memudahkan proses pemesanan 
+                            dan penitipan LKS (Lembar Kerja Siswa) di lingkungan sekolah.
+                        </p>
+                        <p>
+                            Website ini dikelola oleh admin yang bertanggung jawab atas proses pemesanan, pengelolaan, 
+                            dan distribusi LKS kepada siswa. Dengan sistem yang terintegrasi, semua proses menjadi 
+                            lebih efisien, terorganisir, dan transparan.
+                        </p>
+                        <p>
+                            <strong>Fitur Utama:</strong> Pemesanan online, tracking status real-time, notifikasi, 
+                            dan manajemen pesanan yang terpusat.
+                        </p>
+                    </div>
+                    
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-laptop-code"></i>
+                            </div>
+                            <h3>Digital System</h3>
+                            <p>Proses pemesanan sepenuhnya digital, tidak perlu antri panjang</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <h3>Real-time Tracking</h3>
+                            <p>Pantau status pesanan kapan saja dan di mana saja</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <h3>Admin Managed</h3>
+                            <p>Dikelola oleh admin terpercaya untuk proses yang aman</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-30">
+                        <button onclick="showPage('dashboard')" class="btn btn-large btn-gold">
+                            <i class="fas fa-play-circle"></i> Mulai Menggunakan
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- DASHBOARD PAGE -->
+            <div id="dashboardPage" class="page-content d-none">
+                <div class="page-header">
+                    <h1 class="page-title"><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+                    <p class="page-subtitle">Sistem Pemesanan LKS Digital</p>
+                </div>
+                
+                <div class="welcome-banner">
+                    <div class="welcome-text">
+                        <h2>Halo, <span id="welcomeName">Pengguna</span>! 👋</h2>
+                        <p>Selamat datang di E-TITIP - platform digital untuk pemesanan LKS dengan sistem yang mudah dan efisien</p>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-clipboard-list" style="font-size: 2.5rem; color: var(--etitip-primary);"></i>
+                        <span class="stat-number" id="totalOrders">0</span>
+                        <span class="stat-label">Total Pesanan</span>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <i class="fas fa-inbox" style="font-size: 2.5rem; color: var(--etitip-warning);"></i>
+                        <span class="stat-number" id="pendingOrders">0</span>
+                        <span class="stat-label">Pesanan Masuk</span>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <i class="fas fa-cogs" style="font-size: 2.5rem; color: var(--etitip-accent);"></i>
+                        <span class="stat-number" id="processingOrders">0</span>
+                        <span class="stat-label">Sedang Diproses</span>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <i class="fas fa-check-circle" style="font-size: 2.5rem; color: var(--etitip-success);"></i>
+                        <span class="stat-number" id="readyOrders">0</span>
+                        <span class="stat-label">Siap Diambil</span>
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <button onclick="showPage('order')" class="btn btn-large btn-gold">
+                        <i class="fas fa-plus-circle"></i> Pesan LKS Baru
+                    </button>
+                </div>
+            </div>
+            
+            <!-- PROFILE PAGE -->
+            <div id="profilePage" class="page-content d-none">
+                <div class="page-header">
+                    <h1 class="page-title"><i class="fas fa-user-edit"></i> Profil Saya</h1>
+                    <p class="page-subtitle">Lengkapi data diri untuk memesan LKS</p>
+                </div>
+                
+                <div class="profile-form-container">
+                    <form id="profileForm">
+                        <div class="form-section">
+                            <h3 class="section-title">Data Pribadi</h3>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Nama Lengkap *</label>
+                                    <input type="text" class="form-control" id="name" placeholder="Masukkan nama lengkap" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Nomor Telepon *</label>
+                                    <input type="tel" class="form-control" id="phone" placeholder="0812-3456-7890" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section">
+                            <h3 class="section-title">Data Kelas</h3>
+                            <div class="form-group full-width">
+                                <label class="form-label">Kelas *</label>
+                                <select class="form-control" id="kelas" required>
+                                    <option value="">Pilih Kelas</option>
+                                    <option value="X.1">X.1</option>
+                                    <option value="X.2">X.2</option>
+                                    <option value="X.3">X.3</option>
+                                    <option value="X.4">X.4</option>
+                                    <option value="X.5">X.5</option>
+                                    <option value="X.6">X.6</option>
+                                    <option value="X.7">X.7</option>
+                                    <option value="X.8">X.8</option>
+                                    <option value="X.9">X.9</option>
+                                    <option value="X.10">X.10</option>
+                                    <option value="X.11">X.11</option>
+                                    <option value="XI.1">XI.1</option>
+                                    <option value="XI.2">XI.2</option>
+                                    <option value="XI.3">XI.3</option>
+                                    <option value="XI.4">XI.4</option>
+                                    <option value="XI.5">XI.5</option>
+                                    <option value="XI.6">XI.6</option>
+                                    <option value="XI.7">XI.7</option>
+                                    <option value="XI.8">XI.8</option>
+                                    <option value="XI.9">XI.9</option>
+                                    <option value="XI.10">XI.10</option>
+                                    <option value="XI.11">XI.11</option>
+                                </select>
+                            </div>
+                            
+                            <div class="info-note">
+                                <i class="fas fa-info-circle"></i> 
+                                <strong>Informasi Pengambilan:</strong> LKS dapat diambil di Kelas XI.9 setiap hari Senin-Jumat, pukul 07:00-15:00 WIB.
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-30">
+                            <button type="submit" class="btn btn-large">
+                                <i class="fas fa-save"></i> Simpan Profil
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- ORDER PAGE -->
+            <div id="orderPage" class="page-content d-none">
+                <div class="page-header">
+                    <h1 class="page-title"><i class="fas fa-shopping-cart"></i> Pesan LKS Baru</h1>
+                    <p class="page-subtitle">Pilih LKS yang ingin dipesan</p>
+                </div>
+                
+                <div class="order-process">
+                    <div class="order-form">
+                        <form id="orderForm">
+                            <div class="form-section">
+                                <h3 class="section-title">Detail Pesanan</h3>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Mata Pelajaran *</label>
+                                    <select class="form-control" id="mapel" required>
+                                        <option value="">Pilih Mata Pelajaran</option>
+                                        <option value="Matematika">Matematika</option>
+                                        <option value="Fisika">Fisika</option>
+                                        <option value="Kimia">Kimia</option>
+                                        <option value="Biologi">Biologi</option>
+                                        <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                                        <option value="Bahasa Inggris">Bahasa Inggris</option>
+                                        <option value="Sejarah">Sejarah</option>
+                                        <option value="Geografi">Geografi</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Jenis LKS</label>
+                                    <select class="form-control" id="bookType" disabled>
+                                        <option value="Standar">Standar - Rp 10.000</option>
+                                    </select>
+                                    <small style="color: #666; font-size: 0.9rem;">Hanya tersedia jenis standar</small>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Jumlah *</label>
+                                    <input type="number" class="form-control" id="quantity" min="1" max="10" value="1" required>
+                                    <small style="color: #666; font-size: 0.9rem;">Maksimal 10 buku per pesanan</small>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Catatan Tambahan (Opsional)</label>
+                                    <textarea class="form-control" id="notes" rows="3" placeholder="Contoh: Halaman tertentu, tambah soal, dll."></textarea>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-large btn-success w-100">
+                                <i class="fas fa-check-circle"></i> Konfirmasi Pesanan
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="order-summary">
+                        <h3 class="section-title">Ringkasan Pesanan</h3>
+                        
+                        <div class="price-display">
+                            <div class="price-item">
+                                <span>Harga Satuan:</span>
+                                <span id="unitPrice">Rp 10.000</span>
+                            </div>
+                            <div class="price-item">
+                                <span>Jumlah:</span>
+                                <span id="summaryQuantity">1</span>
+                            </div>
+                            <div class="price-item">
+                                <span>Total:</span>
+                                <span id="totalPrice">Rp 10.000</span>
+                            </div>
+                        </div>
+                        
+                        <div class="user-info-summary" id="userInfoSummary">
+                            <!-- User info will be shown here -->
+                        </div>
+                        
+                        <div class="info-note mt-20">
+                            <i class="fas fa-info-circle"></i> 
+                            <strong>Ketentuan:</strong> Pesanan akan diproses dalam 1-2 hari kerja. LKS dapat diambil di Kelas XI.9.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- INFO PESANAN MASUK -->
+            <div id="infoPendingPage" class="page-content d-none">
+                <div class="page-header">
+                    <h1 class="page-title"><i class="fas fa-inbox"></i> Pesanan Masuk</h1>
+                    <p class="page-subtitle">Pesanan yang sedang menunggu konfirmasi admin</p>
+                </div>
+                
+                <div class="orders-container">
+                    <div class="order-status-card status-pending">
+                        <div class="status-header">
+                            <div>
+                                <h3>Pesanan Masuk</h3>
+                                <div class="status-count" id="pendingCount">0</div>
+                            </div>
+                            <div class="status-icon">
+                                <i class="fas fa-inbox"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="orders-list" id="pendingList">
+                            <!-- Pending orders will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- INFO PESANAN DIPROSES -->
+            <div id="infoProcessingPage" class="page-content d-none">
+                <div class="page-header">
+                    <h1 class="page-title"><i class="fas fa-cogs"></i> Pesanan Diproses</h1>
+                    <p class="page-subtitle">Pesanan yang sedang dalam proses oleh admin</p>
+                </div>
+                
+                <div class="orders-container">
+                    <div class="order-status-card status-processing">
+                        <div class="status-header">
+                            <div>
+                                <h3>Pesanan Diproses</h3>
+                                <div class="status-count" id="processingCount">0</div>
+                            </div>
+                            <div class="status-icon">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="orders-list" id="processingList">
+                            <!-- Processing orders will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- INFO PESANAN SIAP DIAMBIL -->
+            <div id="infoReadyPage" class="page-content d-none">
+                <div class="page-header">
+                    <h1 class="page-title"><i class="fas fa-check-circle"></i> Pesanan Siap Diambil</h1>
+                    <p class="page-subtitle">Pesanan yang sudah siap untuk diambil</p>
+                </div>
+                
+                <div class="orders-container">
+                    <div class="order-status-card status-ready">
+                        <div class="status-header">
+                            <div>
+                                <h3>Pesanan Siap Diambil</h3>
+                                <div class="status-count" id="readyCount">0</div>
+                            </div>
+                            <div class="status-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="orders-list" id="readyList">
+                            <!-- Ready orders will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <div class="info-note mt-30">
+                        <i class="fas fa-map-marker-alt"></i> 
+                        <strong>Lokasi Pengambilan:</strong> Kelas XI.9 (Senin-Jumat, 07:00-15:00 WIB)
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SUCCESS MODAL -->
+            <div id="successModal" class="modal-overlay">
+                <div class="modal">
+                    <div class="modal-header">
+                        <h2 style="margin: 0;">🎉 Pesanan Berhasil!</h2>
+                    </div>
+                    
+                    <div class="modal-body">
+                        <div class="text-center mb-30">
+                            <div class="success-animation" style="font-size: 4rem;">
+                                😊 👍
+                            </div>
+                            <h2 style="color: var(--etitip-success); margin: 20px 0;">Terima Kasih!</h2>
+                            <p style="font-size: 1.1rem;">Pesanan Anda telah berhasil dikirim dan akan diproses oleh admin.</p>
+                        </div>
+                        
+                        <div style="background: var(--etitip-light); padding: 20px; border-radius: var(--radius);">
+                            <h4 style="margin-bottom: 15px; color: var(--etitip-primary);">Detail Pesanan</h4>
+                            <div id="orderDetails">
+                                <!-- Order details will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button onclick="closeSuccessModal()" class="btn">Tutup</button>
+                        <button onclick="showPage('infoPending')" class="btn btn-gold">
+                            <i class="fas fa-eye"></i> Lihat Status
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== DATABASE SYSTEM =====
+        class ETitipDatabase {
+            constructor() {
+                this.initDatabase();
+            }
+
+            initDatabase() {
+                // Initialize users if not exists
+                if (!localStorage.getItem('etitip_users')) {
+                    const defaultUser = {
+                        id: Date.now(),
+                        name: "Guest User",
+                        phone: "",
+                        kelas: "",
+                        createdAt: new Date().toISOString()
+                    };
+                    localStorage.setItem('etitip_users', JSON.stringify([defaultUser]));
+                    localStorage.setItem('current_user', JSON.stringify(defaultUser));
+                }
+                
+                // Initialize orders if not exists
+                if (!localStorage.getItem('etitip_orders')) {
+                    localStorage.setItem('etitip_orders', JSON.stringify([]));
+                }
+                
+                console.log('✅ Database initialized');
+            }
+
+            // User operations
+            getCurrentUser() {
+                return JSON.parse(localStorage.getItem('current_user'));
+            }
+
+            updateCurrentUser(userData) {
+                const currentUser = this.getCurrentUser();
+                const updatedUser = { ...currentUser, ...userData };
+                localStorage.setItem('current_user', JSON.stringify(updatedUser));
+                
+                // Update in users list
+                const users = JSON.parse(localStorage.getItem('etitip_users'));
+                const userIndex = users.findIndex(u => u.id === currentUser.id);
+                if (userIndex !== -1) {
+                    users[userIndex] = updatedUser;
+                    localStorage.setItem('etitip_users', JSON.stringify(users));
+                }
+                
+                return updatedUser;
+            }
+
+            // Order operations
+            addOrder(orderData) {
+                const orders = this.getOrders();
+                orderData.id = Date.now();
+                orderData.date = new Date().toISOString();
+                orderData.status = "pending";
+                orderData.trackingId = "ETITIP-" + orderData.id.toString().slice(-6);
+                orderData.price = orderData.quantity * 10000; // Fixed price: Rp 10.000 per book
+                orders.unshift(orderData);
+                localStorage.setItem('etitip_orders', JSON.stringify(orders));
+                return orderData;
+            }
+
+            getOrders() {
+                return JSON.parse(localStorage.getItem('etitip_orders')) || [];
+            }
+
+            getOrdersByUser(userId) {
+                const orders = this.getOrders();
+                return orders.filter(order => order.userId === userId);
+            }
+
+            getOrderById(orderId) {
+                const orders = this.getOrders();
+                return orders.find(order => order.id == orderId);
+            }
+
+            updateOrderStatus(orderId, status) {
+                const orders = this.getOrders();
+                const orderIndex = orders.findIndex(order => order.id == orderId);
+                if (orderIndex !== -1) {
+                    orders[orderIndex].status = status;
+                    localStorage.setItem('etitip_orders', JSON.stringify(orders));
+                    return orders[orderIndex];
+                }
+                return null;
+            }
+
+            // Statistics
+            getUserStats(userId) {
+                const orders = this.getOrdersByUser(userId);
+                return {
+                    total: orders.length,
+                    pending: orders.filter(o => o.status === 'pending').length,
+                    processing: orders.filter(o => o.status === 'processing').length,
+                    ready: orders.filter(o => o.status === 'ready').length
+                };
+            }
+
+            // Get all orders by status
+            getOrdersByStatus(status) {
+                const orders = this.getOrders();
+                const currentUser = this.getCurrentUser();
+                return orders.filter(order => 
+                    order.userId === currentUser.id && 
+                    order.status === status
+                );
+            }
+        }
+
+        // Initialize database
+        const db = new ETitipDatabase();
+
+        // ===== PAGE MANAGEMENT =====
+        function showPage(pageName) {
+            // Update active nav item
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.add('d-none');
+            });
+            
+            document.getElementById(pageName + 'Page').classList.remove('d-none');
+            
+            // Load page-specific data
+            switch(pageName) {
+                case 'home':
+                    // No specific data needed for home
+                    break;
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'profile':
+                    loadProfileForm();
+                    break;
+                case 'order':
+                    loadOrderForm();
+                    break;
+                case 'infoPending':
+                    loadPendingOrders();
+                    break;
+                case 'infoProcessing':
+                    loadProcessingOrders();
+                    break;
+                case 'infoReady':
+                    loadReadyOrders();
+                    break;
+            }
+            
+            // Update user profile in sidebar
+            updateUserProfile();
+        }
+
+        // ===== USER PROFILE =====
+        function updateUserProfile() {
+            const currentUser = db.getCurrentUser();
+            const userProfileSection = document.getElementById('userProfileSection');
+            
+            if (currentUser.name && currentUser.name !== "Guest User") {
+                userProfileSection.innerHTML = `
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-name">${currentUser.name}</div>
+                    <div class="user-class">${currentUser.kelas || 'Belum memilih kelas'}</div>
+                    <a href="#" class="logout-btn" onclick="logoutUser()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                `;
+            } else {
+                userProfileSection.innerHTML = `
+                    <div class="user-avatar" style="background: #666;">
+                        <i class="fas fa-user-slash"></i>
+                    </div>
+                    <div class="user-name">Guest User</div>
+                    <div class="user-class">Silakan lengkapi profil</div>
+                    <a href="#" class="logout-btn" onclick="showPage('profile')">
+                        <i class="fas fa-user-edit"></i> Lengkapi Profil
+                    </a>
+                `;
+            }
+        }
+
+        function logoutUser() {
+            if (confirm('Apakah Anda yakin ingin logout?')) {
+                // Reset to guest user
+                const guestUser = {
+                    id: Date.now(),
+                    name: "Guest User",
+                    phone: "",
+                    kelas: "",
+                    createdAt: new Date().toISOString()
+                };
+                localStorage.setItem('current_user', JSON.stringify(guestUser));
+                
+                // Update UI
+                updateUserProfile();
+                showPage('home');
+                
+                alert('Anda telah logout. Silakan lengkapi profil untuk memesan LKS.');
+            }
+        }
+
+        // ===== DASHBOARD =====
+        function loadDashboard() {
+            const currentUser = db.getCurrentUser();
+            
+            if (currentUser.name && currentUser.name !== "Guest User") {
+                document.getElementById('welcomeName').textContent = currentUser.name;
+                
+                // Load statistics
+                const stats = db.getUserStats(currentUser.id);
+                document.getElementById('totalOrders').textContent = stats.total;
+                document.getElementById('pendingOrders').textContent = stats.pending;
+                document.getElementById('processingOrders').textContent = stats.processing;
+                document.getElementById('readyOrders').textContent = stats.ready;
+            } else {
+                document.getElementById('welcomeName').textContent = "Pengguna";
+                // Reset stats
+                document.getElementById('totalOrders').textContent = "0";
+                document.getElementById('pendingOrders').textContent = "0";
+                document.getElementById('processingOrders').textContent = "0";
+                document.getElementById('readyOrders').textContent = "0";
+            }
+        }
+
+        // ===== PROFILE FORM =====
+        function loadProfileForm() {
+            const currentUser = db.getCurrentUser();
+            
+            if (currentUser.name && currentUser.name !== "Guest User") {
+                document.getElementById('name').value = currentUser.name;
+                document.getElementById('phone').value = currentUser.phone;
+                document.getElementById('kelas').value = currentUser.kelas;
+            } else {
+                document.getElementById('name').value = '';
+                document.getElementById('phone').value = '';
+                document.getElementById('kelas').value = '';
+            }
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const userData = {
+                name: document.getElementById('name').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                kelas: document.getElementById('kelas').value
+            };
+            
+            // Validation
+            if (!userData.name || !userData.phone || !userData.kelas) {
+                alert('❌ Harap lengkapi semua field yang wajib diisi!');
+                return;
+            }
+            
+            // Save user data
+            const savedUser = db.updateCurrentUser(userData);
+            
+            // Update UI
+            updateUserProfile();
+            
+            // Show success message
+            alert(`✅ Profil berhasil disimpan!\n\nNama: ${savedUser.name}\nKelas: ${savedUser.kelas}`);
+            
+            // Redirect to dashboard
+            showPage('dashboard');
+        });
+
+        // ===== ORDER FORM =====
+        function loadOrderForm() {
+            const currentUser = db.getCurrentUser();
+            
+            if (currentUser.name && currentUser.name !== "Guest User") {
+                document.getElementById('userInfoSummary').innerHTML = `
+                    <h4 style="margin-bottom: 15px; color: var(--etitip-primary);">Data Pemesan</h4>
+                    <div style="background: var(--etitip-light); padding: 15px; border-radius: var(--radius);">
+                        <div style="margin-bottom: 10px;">
+                            <strong>Nama:</strong> ${currentUser.name}
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <strong>Kelas:</strong> ${currentUser.kelas}
+                        </div>
+                        <div>
+                            <strong>No. Telepon:</strong> ${currentUser.phone}
+                        </div>
+                    </div>
+                `;
+            } else {
+                document.getElementById('userInfoSummary').innerHTML = `
+                    <div style="background: #fff3cd; padding: 15px; border-radius: var(--radius); border-left: 4px solid var(--etitip-warning);">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong> Perhatian:</strong> Silakan lengkapi profil terlebih dahulu sebelum memesan LKS.
+                        <div style="margin-top: 10px;">
+                            <button onclick="showPage('profile')" class="btn" style="padding: 8px 20px; font-size: 0.9rem;">
+                                <i class="fas fa-user-edit"></i> Lengkapi Profil
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Calculate initial price
+            calculatePrice();
+        }
+
+        function calculatePrice() {
+            const quantity = parseInt(document.getElementById('quantity').value) || 1;
+            const unitPrice = 10000;
+            const totalPrice = unitPrice * quantity;
+            
+            document.getElementById('unitPrice').textContent = `Rp ${unitPrice.toLocaleString('id-ID')}`;
+            document.getElementById('summaryQuantity').textContent = quantity;
+            document.getElementById('totalPrice').textContent = `Rp ${totalPrice.toLocaleString('id-ID')}`;
+        }
+
+        // Event listeners for price calculation
+        document.getElementById('quantity').addEventListener('input', calculatePrice);
+
+        // Order form submission
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const currentUser = db.getCurrentUser();
+            if (!currentUser.name || currentUser.name === "Guest User") {
+                alert('⚠️ Silakan lengkapi profil terlebih dahulu di menu "Profil Saya"');
+                showPage('profile');
+                return;
+            }
+            
+            const orderData = {
+                userId: currentUser.id,
+                name: currentUser.name,
+                phone: currentUser.phone,
+                kelas: currentUser.kelas,
+                mapel: document.getElementById('mapel').value,
+                bookType: "Standar",
+                quantity: parseInt(document.getElementById('quantity').value),
+                notes: document.getElementById('notes').value
+            };
+            
+            // Validation
+            if (!orderData.mapel) {
+                alert('❌ Harap pilih mata pelajaran!');
+                return;
+            }
+            
+            if (orderData.quantity < 1 || orderData.quantity > 10) {
+                alert('❌ Jumlah harus antara 1-10!');
+                return;
+            }
+            
+            // Save order
+            const savedOrder = db.addOrder(orderData);
+            
+            // Show success modal
+            showSuccessModal(savedOrder);
+            
+            // Clear form
+            this.reset();
+            document.getElementById('quantity').value = 1;
+            calculatePrice();
+        });
+
+        // ===== ORDERS INFO PAGES =====
+        function loadPendingOrders() {
+            const pendingOrders = db.getOrdersByStatus('pending');
+            const pendingList = document.getElementById('pendingList');
+            const pendingCount = document.getElementById('pendingCount');
+            
+            pendingCount.textContent = pendingOrders.length;
+            
+            if (pendingOrders.length === 0) {
+                pendingList.innerHTML = `
+                    <div style="text-align: center; padding: 30px; color: #666;">
+                        <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.3;"></i>
+                        <p>Tidak ada pesanan yang masuk</p>
+                    </div>
+                `;
+            } else {
+                pendingList.innerHTML = '';
+                pendingOrders.forEach(order => {
+                    const orderItem = createOrderItem(order);
+                    pendingList.appendChild(orderItem);
+                });
+            }
+        }
+
+        function loadProcessingOrders() {
+            const processingOrders = db.getOrdersByStatus('processing');
+            const processingList = document.getElementById('processingList');
+            const processingCount = document.getElementById('processingCount');
+            
+            processingCount.textContent = processingOrders.length;
+            
+            if (processingOrders.length === 0) {
+                processingList.innerHTML = `
+                    <div style="text-align: center; padding: 30px; color: #666;">
+                        <i class="fas fa-cogs" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.3;"></i>
+                        <p>Tidak ada pesanan yang diproses</p>
+                    </div>
+                `;
+            } else {
+                processingList.innerHTML = '';
+                processingOrders.forEach(order => {
+                    const orderItem = createOrderItem(order);
+                    processingList.appendChild(orderItem);
+                });
+            }
+        }
+
+        function loadReadyOrders() {
+            const readyOrders = db.getOrdersByStatus('ready');
+            const readyList = document.getElementById('readyList');
+            const readyCount = document.getElementById('readyCount');
+            
+            readyCount.textContent = readyOrders.length;
+            
+            if (readyOrders.length === 0) {
+                readyList.innerHTML = `
+                    <div style="text-align: center; padding: 30px; color: #666;">
+                        <i class="fas fa-check-circle" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.3;"></i>
+                        <p>Tidak ada pesanan yang siap diambil</p>
+                    </div>
+                `;
+            } else {
+                readyList.innerHTML = '';
+                readyOrders.forEach(order => {
+                    const orderItem = createOrderItem(order);
+                    readyList.appendChild(orderItem);
+                });
+            }
+        }
+
+        function createOrderItem(order) {
+            const div = document.createElement('div');
+            div.className = `order-item ${order.status}`;
+            
+            div.innerHTML = `
+                <div class="order-item-header">
+                    <div class="order-id">${order.trackingId}</div>
+                    <div class="order-time">${new Date(order.date).toLocaleDateString('id-ID')}</div>
+                </div>
+                <div class="order-details">
+                    <div><strong>${order.mapel}</strong> - ${order.bookType}</div>
+                    <div>${order.quantity} buku × Rp 10.000 = Rp ${order.price.toLocaleString('id-ID')}</div>
+                    ${order.notes ? `<div style="margin-top: 5px; font-style: italic;">"${order.notes}"</div>` : ''}
+                </div>
+            `;
+            
+            return div;
+        }
+
+        // ===== SUCCESS MODAL =====
+        function showSuccessModal(order) {
+            const orderDetails = document.getElementById('orderDetails');
+            orderDetails.innerHTML = `
+                <div style="margin-bottom: 10px;">
+                    <strong>ID Pesanan:</strong> ${order.trackingId}
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <strong>Mata Pelajaran:</strong> ${order.mapel}
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <strong>Jenis LKS:</strong> ${order.bookType}
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <strong>Jumlah:</strong> ${order.quantity} buku
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <strong>Total Harga:</strong> Rp ${order.price.toLocaleString('id-ID')}
+                </div>
+                <div>
+                    <strong>Status:</strong> Menunggu Konfirmasi Admin
+                </div>
+            `;
+            
+            document.getElementById('successModal').classList.add('active');
+            
+            // Refresh dashboard stats
+            loadDashboard();
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('successModal').classList.remove('active');
+            showPage('dashboard');
+        }
+
+        // ===== INITIALIZATION =====
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show home page on start
+            showPage('home');
+            
+            // Update user profile
+            updateUserProfile();
+            
+            // Add click event to logo
+            document.querySelector('.logo').addEventListener('click', function() {
+                showPage('home');
+            });
+            
+            // Auto-save form data
+            setupAutoSave();
+            
+            console.log('🚀 E-TITIP System initialized successfully!');
+            console.log('📊 Total orders:', db.getOrders().length);
+            console.log('👤 Current user:', db.getCurrentUser().name);
+        });
+
+        // Auto-save form data
+        function setupAutoSave() {
+            const forms = ['profileForm', 'orderForm'];
+            forms.forEach(formId => {
+                const form = document.getElementById(formId);
+                if (form) {
+                    form.addEventListener('input', function() {
+                        const formData = new FormData(this);
+                        const data = {};
+                        for (let [key, value] of formData.entries()) {
+                            data[key] = value;
+                        }
+                        localStorage.setItem(`autosave_${formId}`, JSON.stringify(data));
+                    });
+                    
+                    // Load auto-saved data
+                    const savedData = localStorage.getItem(`autosave_${formId}`);
+                    if (savedData) {
+                        const data = JSON.parse(savedData);
+                        Object.keys(data).forEach(key => {
+                            const element = form.querySelector(`[name="${key}"]`);
+                            if (element) {
+                                element.value = data[key];
+                            }
+                        });
+                    }
+                }
+            });
+        }
+
+        // Debug functions
+        window.etitipDebug = {
+            addSampleOrders: () => {
+                const currentUser = db.getCurrentUser();
+                
+                const sampleOrders = [
+                    {
+                        id: Date.now(),
+                        userId: currentUser.id,
+                        name: currentUser.name || "Sample User",
+                        phone: currentUser.phone || "081234567890",
+                        kelas: currentUser.kelas || "XI.5",
+                        mapel: "Matematika",
+                        bookType: "Standar",
+                        quantity: 2,
+                        price: 20000,
+                        status: "pending",
+                        date: new Date().toISOString(),
+                        trackingId: "ETITIP-" + Date.now().toString().slice(-6)
+                    },
+                    {
+                        id: Date.now() + 1,
+                        userId: currentUser.id,
+                        name: currentUser.name || "Sample User",
+                        phone: currentUser.phone || "081234567890",
+                        kelas: currentUser.kelas || "XI.5",
+                        mapel: "Fisika",
+                        bookType: "Standar",
+                        quantity: 1,
+                        price: 10000,
+                        status: "processing",
+                        date: new Date(Date.now() - 86400000).toISOString(),
+                        trackingId: "ETITIP-" + (Date.now() + 1).toString().slice(-6)
+                    },
+                    {
+                        id: Date.now() + 2,
+                        userId: currentUser.id,
+                        name: currentUser.name || "Sample User",
+                        phone: currentUser.phone || "081234567890",
+                        kelas: currentUser.kelas || "XI.5",
+                        mapel: "Kimia",
+                        bookType: "Standar",
+                        quantity: 3,
+                        price: 30000,
+                        status: "ready",
+                        date: new Date(Date.now() - 172800000).toISOString(),
+                        trackingId: "ETITIP-" + (Date.now() + 2).toString().slice(-6)
+                    }
+                ];
+                
+                const orders = db.getOrders();
+                sampleOrders.forEach(order => orders.push(order));
+                localStorage.setItem('etitip_orders', JSON.stringify(orders));
+                
+                alert('✅ Sample orders added!');
+                
+                // Refresh all pages
+                loadDashboard();
+                loadPendingOrders();
+                loadProcessingOrders();
+                loadReadyOrders();
+            },
+            clearData: () => {
+                if (confirm('Hapus SEMUA data? Aksi ini tidak dapat dibatalkan!')) {
+                    localStorage.clear();
+                    location.reload();
+                }
+            }
+        };
+    </script>
+</body>
+</html>
